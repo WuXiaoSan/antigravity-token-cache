@@ -5,7 +5,7 @@ import {
   applyHostStyleVariables,
 } from '@modelcontextprotocol/ext-apps';
 
-const app = new App({ name: 'Antigravity Token & Cache', version: '2.1.0' }, {});
+const app = new App({ name: 'Antigravity Token & Cache', version: '2.2.0' }, {});
 
 const FONT_OPTIONS = [
   {
@@ -58,10 +58,12 @@ const FONT_OPTIONS = [
 const DEFAULT_SETTINGS = {
   lang: 'auto', // 'auto' | 'zh' | 'en'
   fontFamily: 'system', // 'system' | 'inter' | 'jakarta' | 'ibm-plex' | 'jetbrains-mono'
-  fontSize: 13, // 11..16
+  fontSize: 13, // 11..18
   density: 'default', // 'compact' | 'default' | 'comfortable'
   refreshIntervalMs: 1000, // 1000 | 2000 | 3000 | 5000
   defaultChartMode: 'auto', // 'auto' | 'curve' | 'bars'
+  showEnumInline: false, // false = hover tooltip only, true = show M535 badge inline
+  trackEnumRouteSwitch: true, // true = also flag & split route when model_enum changes
 };
 
 const I18N = {
@@ -193,6 +195,11 @@ const I18N = {
     refreshOption: (sec) => `${sec}秒`,
     settingDefaultChart: '默认趋势图模式',
     chartAuto: '自动',
+    settingShowEnum: '直接显示内部枚举代号',
+    settingShowEnumDesc: '默认仅鼠标悬停可见（如 M535）；开启后在模型标签旁直接展示',
+    settingTrackEnumRoute: '按枚举变化识别灰度路由',
+    settingTrackEnumRouteDesc: '实际代号或内部枚举任一变化即触发「路由切换」并分行汇总',
+    hoverEnumHint: '悬停可看内部枚举',
     previewTitle: '实时预览 · Antigravity Token & Cache',
     previewSub: 'gemini-4-neon-s · 150.9 tok/s · 缓存命中 95.8% · $1.21',
     justNow: '刚刚',
@@ -329,6 +336,11 @@ const I18N = {
     refreshOption: (sec) => `${sec}s`,
     settingDefaultChart: 'Default Trend View',
     chartAuto: 'Auto',
+    settingShowEnum: 'Show Internal Enum Inline',
+    settingShowEnumDesc: 'Hover-only by default (e.g. M535); toggle on to display beside model ID',
+    settingTrackEnumRoute: 'Detect Canary Enum Route Switches',
+    settingTrackEnumRouteDesc: 'Flag & split routes whenever either actual ID or model_enum changes',
+    hoverEnumHint: 'Hover for internal enum',
     previewTitle: 'Live Preview · Antigravity Token & Cache',
     previewSub: 'gemini-4-neon-s · 150.9 tok/s · Cache Hit 95.8% · $1.21',
     justNow: 'just now',
@@ -408,7 +420,25 @@ function applyAppearanceSettings() {
   root.style.setProperty('--font-scale', (px / 13).toFixed(4));
 }
 
-function persistSettingsDebounced(partial) {
+function shortModelEnum(modelEnum) {
+  if (!modelEnum) return '';
+  const m = String(modelEnum).match(/(M\d+)$/i);
+  return m ? m[1].toUpperCase() : String(modelEnum);
+}
+
+function modelTooltip(uiLabel, actualModel, modelEnum, extra = '') {
+  const t = L();
+  return [
+    uiLabel ? `${t.uiTierLabel}: ${uiLabel}` : '',
+    actualModel ? `${t.actualModel}: ${actualModel}` : '',
+    modelEnum ? `${t.enumLabel}: ${modelEnum}` : '',
+    extra,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+function persistSettingsDebounced(partial, { refetchSnapshot = false } = {}) {
   state.settings = { ...state.settings, ...partial };
   applyAppearanceSettings();
   if (saveSettingsTimer) clearTimeout(saveSettingsTimer);
@@ -419,10 +449,13 @@ function persistSettingsDebounced(partial) {
         name: 'save_settings',
         arguments: { settings: state.settings },
       });
+      if (refetchSnapshot) {
+        await fetchSnapshot({ silent: false, forceRender: true });
+      }
     } catch {
       // Best-effort persistence; local state remains active
     }
-  }, 180);
+  }, 160);
 }
 
 function getChartInnerWidth() {
@@ -598,6 +631,8 @@ function computeSignature(snapshot) {
     c?.id || '',
     c?.title || '',
     c?.latestActualModel || '',
+    c?.latestModelEnum || '',
+    c?.byModel?.length || 0,
     c?.turnCount || 0,
     c?.compactionCount || 0,
     t?.stepCount || 0,
@@ -889,6 +924,24 @@ function renderSettingsPanel() {
             </div>
           </div>
 
+          <div class="perf-divider"></div>
+
+          <div class="settings-row">
+            <div style="flex:1;min-width:160px">
+              <div class="settings-label">${t.settingShowEnum}</div>
+              <div class="settings-desc">${t.settingShowEnumDesc}</div>
+            </div>
+            <button type="button" class="switch-btn ${s.showEnumInline ? 'on' : ''}" id="btn-toggle-enum-inline" role="switch" aria-checked="${s.showEnumInline ? 'true' : 'false'}"></button>
+          </div>
+
+          <div class="settings-row">
+            <div style="flex:1;min-width:160px">
+              <div class="settings-label">${t.settingTrackEnumRoute}</div>
+              <div class="settings-desc">${t.settingTrackEnumRouteDesc}</div>
+            </div>
+            <button type="button" class="switch-btn ${s.trackEnumRouteSwitch ? 'on' : ''}" id="btn-toggle-enum-route" role="switch" aria-checked="${s.trackEnumRouteSwitch ? 'true' : 'false'}"></button>
+          </div>
+
           <div class="settings-preview">
             <div class="settings-preview-top">
               <span>${t.previewTitle}</span>
@@ -1161,6 +1214,9 @@ function renderTimelineCard(convo) {
       ? ` <span style="color:var(--text-3)">(${t.thinkShort} ${fmtTokens(activeStep.thinkingTokens)} / ${t.respShort} ${fmtTokens(activeStep.responseTokens)})</span>`
       : '';
 
+  const showEnum = Boolean(state.settings.showEnumInline);
+  const stepTip = modelTooltip(activeStep.modelLabel, activeStep.actualModel, activeStep.modelEnum);
+
   return `
     <div class="card">
       <div class="card-section">
@@ -1175,12 +1231,18 @@ function renderTimelineCard(convo) {
           ${chartVisualHtml}
           <div class="spark-detail">
             <div class="spark-detail-top">
-              <span class="spark-detail-title" title="Step #${activeStep.stepIndex} · Turn ${activeStep.turnIndex} · ${esc(activeStep.actualModel || activeStep.modelLabel)} (${esc(activeStep.modelLabel)})">
+              <span class="spark-detail-title" title="${esc(stepTip)}">
                 <span>Step #${activeStep.stepIndex} · Turn ${activeStep.turnIndex}</span>
+                <span class="model-tier-sub">${esc(activeStep.modelLabel)}</span>
                 ${
                   activeStep.actualModel
-                    ? `<span class="actual-model-pill">${esc(activeStep.actualModel)}</span>`
-                    : `<span style="color:var(--text-2);font-weight:400">${esc(activeStep.modelLabel)}</span>`
+                    ? `<span class="route-arrow">→</span><span class="actual-model-pill" title="${esc(stepTip)}">${esc(activeStep.actualModel)}</span>`
+                    : ''
+                }
+                ${
+                  showEnum && activeStep.modelEnum
+                    ? `<span class="enum-chip" title="${esc(activeStep.modelEnum)}">${esc(shortModelEnum(activeStep.modelEnum))}</span>`
+                    : ''
                 }
               </span>
               <div class="spark-detail-right">
@@ -1211,6 +1273,7 @@ function renderModelsCard(convo) {
   const models = convo.byModel || [];
   if (models.length === 0) return '';
   const hasActual = models.some((m) => Boolean(m.actualModel));
+  const showEnum = Boolean(state.settings.showEnumInline);
   return `
     <div class="card">
       <div class="card-section">
@@ -1220,16 +1283,22 @@ function renderModelsCard(convo) {
         </div>
         <div>
           ${models
-            .map(
-              (m) => `
+            .map((m) => {
+              const tip = modelTooltip(m.modelLabel, m.actualModel, m.modelEnum);
+              return `
             <div class="model-row">
               <div class="model-head">
-                <div class="model-head-left">
+                <div class="model-head-left" title="${esc(tip)}">
+                  <span class="model-name">${esc(m.modelLabel)}</span>
                   ${
                     m.actualModel
-                      ? `<span class="actual-model-pill" title="${esc(m.modelEnum ? `${m.modelLabel} · ${m.modelEnum}` : m.modelLabel)}">${esc(m.actualModel)}</span>
-                         <span class="model-tier-sub">${esc(m.modelLabel)}</span>`
-                      : `<span class="model-name">${esc(m.modelLabel)}</span>`
+                      ? `<span class="route-arrow">→</span><span class="actual-model-pill" title="${esc(tip)}">${esc(m.actualModel)}</span>`
+                      : ''
+                  }
+                  ${
+                    showEnum && m.modelEnum
+                      ? `<span class="enum-chip" title="${esc(m.modelEnum)}">${esc(shortModelEnum(m.modelEnum))}</span>`
+                      : ''
                   }
                 </div>
                 <span class="num" style="font-weight:600;flex-shrink:0">${fmtUsd(m.totalUsd)}</span>
@@ -1244,8 +1313,8 @@ function renderModelsCard(convo) {
                 <span>Out ${fmtTokens(m.output)}</span>
               </div>
             </div>
-          `
-            )
+          `;
+            })
             .join('')}
         </div>
       </div>
@@ -1300,15 +1369,23 @@ function renderTurnsCard(convo) {
                   ${turn.steps
                     .map((s) => {
                       const ev = cacheEventLabel(s.cacheEvent);
+                      const showEnum = Boolean(state.settings.showEnumInline);
+                      const sTip = modelTooltip(s.modelLabel, s.actualModel, s.modelEnum);
                       return `
                         <div class="step-row">
                           <div class="step-top">
-                            <span style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:500">
+                            <span style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:500" title="${esc(sTip)}">
                               <span>Step #${s.stepIndex}</span>
+                              <span class="model-tier-sub">${esc(s.modelLabel)}</span>
                               ${
                                 s.actualModel
-                                  ? `<span class="actual-model-pill" title="${esc(s.modelLabel)}">${esc(s.actualModel)}</span>`
-                                  : `<span style="color:var(--text-2);font-weight:400">· ${esc(s.modelLabel)}</span>`
+                                  ? `<span class="route-arrow">→</span><span class="actual-model-pill" title="${esc(sTip)}">${esc(s.actualModel)}</span>`
+                                  : ''
+                              }
+                              ${
+                                showEnum && s.modelEnum
+                                  ? `<span class="enum-chip" title="${esc(s.modelEnum)}">${esc(shortModelEnum(s.modelEnum))}</span>`
+                                  : ''
                               }
                             </span>
                             <span style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap" class="num">
@@ -1396,18 +1473,24 @@ function render() {
     const ctxWarnCls = ctxUsedPct >= 93 ? 'danger' : ctxUsedPct >= 80 ? 'warn' : '';
 
     const actualModelId = latest?.actualModel || convo.latestActualModel || null;
+    const activeModelEnum = latest?.modelEnum || convo.latestModelEnum || null;
     const actualModelList = convo.actualModels || [];
-    const actualModelsTooltip = [
-      latest?.modelLabel ? `${t.uiTierLabel}: ${latest.modelLabel}` : '',
-      latest?.modelEnum || convo.latestModelEnum
-        ? `${t.enumLabel}: ${latest?.modelEnum || convo.latestModelEnum}`
-        : '',
+    const showEnumInline = Boolean(state.settings.showEnumInline);
+    const routesSummary =
       actualModelList.length > 1
-        ? `${t.allRoutesLabel}: ${actualModelList.map((x) => `${x.id} (${t.timesUnit(x.count)})`).join(', ')}`
-        : '',
-    ]
-      .filter(Boolean)
-      .join(' · ');
+        ? `${t.allRoutesLabel}: ${actualModelList
+            .map((x) => {
+              const enumPart = x.modelEnum ? ` [${shortModelEnum(x.modelEnum)}]` : '';
+              return `${x.id}${enumPart} (${t.timesUnit(x.count)})`;
+            })
+            .join(', ')}`
+        : '';
+    const actualModelsTooltip = modelTooltip(
+      latest?.modelLabel,
+      actualModelId,
+      activeModelEnum,
+      routesSummary
+    );
 
     const hasPerfStats =
       activeScope.avgTokPerSec !== null ||
@@ -1424,12 +1507,14 @@ function render() {
           <div class="card-section">
             <div class="section-header" style="margin-bottom:8px">
               <span class="section-title">${t.latestContextTitle}</span>
-              <span class="section-sub">${esc(latest.modelLabel)}</span>
+              ${
+                activeModelEnum && !showEnumInline
+                  ? `<span class="section-sub" title="${esc(actualModelsTooltip)}">${t.hoverEnumHint}</span>`
+                  : ''
+              }
             </div>
-            ${
-              actualModelId
-                ? `
-              <div class="actual-model-row">
+            <div class="actual-model-row" title="${esc(actualModelsTooltip)}">
+              <div class="actual-model-top">
                 <span class="actual-model-label">
                   <span>${t.actualModel}</span>
                   ${
@@ -1438,11 +1523,21 @@ function render() {
                       : ''
                   }
                 </span>
-                <span class="actual-model-badge" title="${esc(actualModelsTooltip)}">${esc(actualModelId)}</span>
+                ${
+                  showEnumInline && activeModelEnum
+                    ? `<span class="enum-chip" title="${esc(activeModelEnum)}">${esc(shortModelEnum(activeModelEnum))}</span>`
+                    : ''
+                }
               </div>
-            `
-                : ''
-            }
+              <div class="actual-model-pair">
+                <span class="ui-tier-chip" title="${esc(actualModelsTooltip)}">${esc(latest.modelLabel)}</span>
+                ${
+                  actualModelId
+                    ? `<span class="actual-model-right"><span class="route-arrow">→</span><span class="actual-model-badge" title="${esc(actualModelsTooltip)}">${esc(actualModelId)}</span></span>`
+                    : ''
+                }
+              </div>
+            </div>
             <div class="metric-headline num">
               <span class="metric-big ${ctxWarnCls}">${t.usedPct(ctxUsedPct)}${ctxUsedPct >= 85 ? t.nearCompaction : ''}</span>
               <span class="metric-muted">${t.tokensOf(fmtTokens(latestTotalIn), fmtTokens(maxCtx))}</span>
@@ -1863,6 +1958,19 @@ function bindEvents() {
     });
   });
 
+  document.getElementById('btn-toggle-enum-inline')?.addEventListener('click', () => {
+    persistSettingsDebounced({ showEnumInline: !state.settings.showEnumInline });
+    render();
+  });
+
+  document.getElementById('btn-toggle-enum-route')?.addEventListener('click', () => {
+    persistSettingsDebounced(
+      { trackEnumRouteSwitch: !state.settings.trackEnumRouteSwitch },
+      { refetchSnapshot: true }
+    );
+    render();
+  });
+
   document.getElementById('btn-reset-settings')?.addEventListener('click', async () => {
     state.settings = { ...DEFAULT_SETTINGS };
     state.chartModeOverride = null;
@@ -1874,6 +1982,7 @@ function bindEvents() {
       if (res?.structuredContent?.settings) {
         state.settings = { ...DEFAULT_SETTINGS, ...res.structuredContent.settings };
         applyAppearanceSettings();
+        await fetchSnapshot({ silent: true, forceRender: false });
         render();
       }
     } catch {

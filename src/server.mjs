@@ -35,10 +35,12 @@ const DEFAULT_HTML_PATH = path.join(PLUGIN_ROOT, 'dist', 'app.html');
 const DEFAULT_SETTINGS = {
   lang: 'auto', // 'auto' | 'zh' | 'en'
   fontFamily: 'system', // 'system' | 'inter' | 'jakarta' | 'ibm-plex' | 'jetbrains-mono'
-  fontSize: 13, // 11..16 px
+  fontSize: 13, // 11..18 px
   density: 'default', // 'compact' | 'default' | 'comfortable'
   refreshIntervalMs: 1000, // 1000 | 2000 | 3000 | 5000
   defaultChartMode: 'auto', // 'auto' | 'curve' | 'bars'
+  showEnumInline: false, // false = tooltip only (default), true = show M535 badge inline
+  trackEnumRouteSwitch: true, // true (default) = split/flag route switch on actualModel OR model_enum change
 };
 
 const VALID_LANGS = new Set(['auto', 'zh', 'en']);
@@ -65,6 +67,14 @@ function sanitizeSettings(raw) {
     defaultChartMode: VALID_CHART_MODES.has(src.defaultChartMode)
       ? src.defaultChartMode
       : DEFAULT_SETTINGS.defaultChartMode,
+    showEnumInline:
+      typeof src.showEnumInline === 'boolean'
+        ? src.showEnumInline
+        : DEFAULT_SETTINGS.showEnumInline,
+    trackEnumRouteSwitch:
+      typeof src.trackEnumRouteSwitch === 'boolean'
+        ? src.trackEnumRouteSwitch
+        : DEFAULT_SETTINGS.trackEnumRouteSwitch,
   };
 }
 
@@ -1350,13 +1360,14 @@ function finalizeAgg(agg) {
   return agg;
 }
 
-function enrichStepWithDb(step, dbTelemetry, prevActualModel) {
+function enrichStepWithDb(step, dbTelemetry, prevActualModel, prevModelEnum, trackEnumRouteSwitch) {
   const gen = dbTelemetry?.byStepIndex?.get(step.stepIndex) || null;
   const sm = dbTelemetry?.stepTimingByStepIndex?.get(step.stepIndex) || null;
 
   const actualModel = gen?.actualModel || null;
   const modelEnum = gen?.modelEnum || null;
   const displayModelName = gen?.displayModelName || null;
+  const uiTierLabel = displayModelName || step.modelLabel;
 
   let ttftSec = gen?.ttftSec ?? null;
   if (ttftSec === null && sm?.createdAtSec && sm?.firstTokenAtSec && sm.firstTokenAtSec >= sm.createdAtSec) {
@@ -1402,10 +1413,17 @@ function enrichStepWithDb(step, dbTelemetry, prevActualModel) {
   const actualModelSwitched = Boolean(
     prevActualModel && actualModel && prevActualModel !== actualModel
   );
-  const silentRouteSwitch = Boolean(actualModelSwitched && !step.modelSwitched);
+  const enumSwitched = Boolean(
+    prevModelEnum && modelEnum && prevModelEnum !== modelEnum
+  );
+  const routeChanged = trackEnumRouteSwitch
+    ? actualModelSwitched || enumSwitched
+    : actualModelSwitched;
+  const silentRouteSwitch = Boolean(routeChanged && !step.modelSwitched);
 
   return {
     ...step,
+    modelLabel: uiTierLabel,
     actualModel,
     modelEnum,
     displayModelName,
@@ -1418,6 +1436,7 @@ function enrichStepWithDb(step, dbTelemetry, prevActualModel) {
     responseTokens,
     hasOutputBreakdown,
     actualModelSwitched,
+    enumSwitched,
     silentRouteSwitch,
     dbMaxContextTokens: gen?.maxContextTokens || null,
   };
@@ -1506,7 +1525,9 @@ function buildSnapshot({ conversationId = null, includeSubagents = false } = {})
   const actualModelCounts = new Map();
   const pricedSteps = [];
   const pricedTurns = [];
+  const trackEnumRouteSwitch = settings.trackEnumRouteSwitch !== false;
   let prevActualModel = null;
+  let prevModelEnum = null;
   let latestActualModel = null;
   let latestModelEnum = null;
 
@@ -1518,13 +1539,38 @@ function buildSnapshot({ conversationId = null, includeSubagents = false } = {})
     const turnStepsOut = [];
 
     for (const rawStep of t.steps) {
-      const step = enrichStepWithDb(rawStep, dbTelemetry, prevActualModel);
+      const step = enrichStepWithDb(
+        rawStep,
+        dbTelemetry,
+        prevActualModel,
+        prevModelEnum,
+        trackEnumRouteSwitch
+      );
       if (step.actualModel) {
         prevActualModel = step.actualModel;
         latestActualModel = step.actualModel;
-        if (step.modelEnum) latestModelEnum = step.modelEnum;
-        actualModelCounts.set(step.actualModel, (actualModelCounts.get(step.actualModel) || 0) + 1);
-        turnActualModels.add(step.actualModel);
+      }
+      if (step.modelEnum) {
+        prevModelEnum = step.modelEnum;
+        latestModelEnum = step.modelEnum;
+      }
+      if (step.actualModel || (trackEnumRouteSwitch && step.modelEnum)) {
+        const routeKey =
+          trackEnumRouteSwitch && step.modelEnum
+            ? `${step.actualModel || step.model}::${step.modelEnum}`
+            : step.actualModel || step.model;
+        const prevRoute = actualModelCounts.get(routeKey);
+        if (prevRoute) {
+          prevRoute.count += 1;
+        } else {
+          actualModelCounts.set(routeKey, {
+            id: step.actualModel || step.model,
+            modelEnum: step.modelEnum || null,
+            uiLabel: step.modelLabel,
+            count: 1,
+          });
+        }
+        if (step.actualModel) turnActualModels.add(step.actualModel);
       }
 
       const cost = calcStepCost(step, pricing);
@@ -1532,7 +1578,10 @@ function buildSnapshot({ conversationId = null, includeSubagents = false } = {})
       addStepToAgg(turnAgg, step, cost);
       turnModels.add(step.modelLabel);
 
-      const modelGroupKey = step.actualModel ? `${step.actualModel}::${step.model}` : step.model;
+      const enumSuffix = trackEnumRouteSwitch && step.modelEnum ? `::${step.modelEnum}` : '';
+      const modelGroupKey = step.actualModel
+        ? `${step.actualModel}${enumSuffix}::${step.modelLabel}`
+        : `${step.model}${enumSuffix}`;
       let mEntry = byModelMap.get(modelGroupKey);
       if (!mEntry) {
         const rate = pricing[step.modelFamily] || pricing.default;
@@ -1558,6 +1607,7 @@ function buildSnapshot({ conversationId = null, includeSubagents = false } = {})
         stepIndex: enrichedStep.stepIndex,
         modelLabel: enrichedStep.modelLabel,
         actualModel: enrichedStep.actualModel,
+        modelEnum: enrichedStep.modelEnum,
         uncachedInput: enrichedStep.uncachedInput,
         cacheRead: enrichedStep.cacheRead,
         output: enrichedStep.output,
@@ -1569,6 +1619,7 @@ function buildSnapshot({ conversationId = null, includeSubagents = false } = {})
         toolCallCount: enrichedStep.toolCallCount,
         cacheEvent: enrichedStep.cacheEvent,
         silentRouteSwitch: enrichedStep.silentRouteSwitch,
+        enumSwitched: enrichedStep.enumSwitched,
         tokPerSec: enrichedStep.tokPerSec,
         ttftSec: enrichedStep.ttftSec,
         modelDurationSec: enrichedStep.modelDurationSec,
@@ -1597,9 +1648,7 @@ function buildSnapshot({ conversationId = null, includeSubagents = false } = {})
     .map(finalizeAgg)
     .sort((a, b) => b.totalUsd - a.totalUsd);
 
-  const actualModels = Array.from(actualModelCounts.entries())
-    .sort((a, b) => b[1] - a[1])
-    .map(([id, count]) => ({ id, count }));
+  const actualModels = Array.from(actualModelCounts.values()).sort((a, b) => b.count - a.count);
 
   const lastStep = pricedSteps.length > 0 ? pricedSteps[pricedSteps.length - 1] : null;
   let latestStep = null;
@@ -1636,6 +1685,7 @@ function buildSnapshot({ conversationId = null, includeSubagents = false } = {})
     turnIndex: s.turnIndex,
     modelLabel: s.modelLabel,
     actualModel: s.actualModel,
+    modelEnum: s.modelEnum,
     uncachedInput: s.uncachedInput,
     cacheRead: s.cacheRead,
     totalInput: s.totalInput,
@@ -1647,6 +1697,7 @@ function buildSnapshot({ conversationId = null, includeSubagents = false } = {})
     totalUsd: s.totalUsd,
     cacheEvent: s.cacheEvent,
     silentRouteSwitch: s.silentRouteSwitch,
+    enumSwitched: s.enumSwitched,
     tokPerSec: s.tokPerSec,
     ttftSec: s.ttftSec,
     streamingSec: s.streamingSec,
@@ -1737,7 +1788,7 @@ function readAppHtml() {
 const server = new McpServer(
   {
     name: 'antigravity-token-cache',
-    version: '2.1.0',
+    version: '2.2.0',
   },
   {
     capabilities: {
@@ -1925,7 +1976,8 @@ server.registerTool(
   'save_settings',
   {
     title: 'Save UI settings',
-    description: 'App-only tool to persist language, font family, font size, density, and refresh preferences locally.',
+    description:
+      'App-only tool to persist language, font family, font size, density, refresh, and model-route preferences locally.',
     inputSchema: {
       settings: z.object({
         lang: z.enum(['auto', 'zh', 'en']).optional(),
@@ -1934,6 +1986,8 @@ server.registerTool(
         density: z.enum(['compact', 'default', 'comfortable']).optional(),
         refreshIntervalMs: z.number().optional(),
         defaultChartMode: z.enum(['auto', 'curve', 'bars']).optional(),
+        showEnumInline: z.boolean().optional(),
+        trackEnumRouteSwitch: z.boolean().optional(),
       }),
     },
     _meta: {

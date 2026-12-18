@@ -606,12 +606,18 @@ body {
 /* Actual Backend Model Highlight Row */
 .actual-model-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  gap: 5px;
   margin-bottom: 10px;
   padding-bottom: 9px;
   border-bottom: 1px solid var(--border-1);
+}
+
+.actual-model-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .actual-model-label {
@@ -621,6 +627,42 @@ body {
   font-size: 0.78125rem;
   color: var(--text-2);
   white-space: nowrap;
+}
+
+.actual-model-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 8px;
+}
+
+.ui-tier-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-1);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.route-arrow {
+  color: var(--text-3);
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.actual-model-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
 }
 
 .actual-model-badge {
@@ -639,6 +681,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: help;
 }
 
 .actual-model-pill {
@@ -652,6 +695,22 @@ body {
   background: var(--blue-badge-bg);
   border: 1px solid var(--blue-badge-border);
   color: var(--blue-badge-text);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: help;
+}
+
+.enum-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-1);
+  color: var(--text-2);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -1482,4 +1541,39 @@ body {
   font-weight: 600;
   padding: 0 7px;
   letter-spacing: 0.02em;
+}
+
+.switch-btn {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid var(--border-2);
+  background: var(--bg-subtle);
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.switch-btn::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text-2);
+  transition: transform 0.15s, background 0.15s;
+}
+
+.switch-btn.on {
+  background: rgba(74, 222, 128, 0.22);
+  border-color: rgba(74, 222, 128, 0.55);
+}
+
+.switch-btn.on::after {
+  transform: translateX(14px);
+  background: var(--green);
 }

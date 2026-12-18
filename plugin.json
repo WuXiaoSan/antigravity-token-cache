@@ -1,7 +1,7 @@
 {
   "name": "token-monitor",
   "displayName": "Antigravity Token & Cache",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Read-only local MCP App monitor for Antigravity actual backend model ID, prompt cache hit rate, tok/s speed, TTFT, thinking/response tokens, and estimated API cost — with EN/ZH hot-switch & bundled open-source typography.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

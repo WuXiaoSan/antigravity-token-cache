@@ -1,6 +1,6 @@
 {
   "name": "antigravity-token-cache",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Read-only Antigravity MCP App plugin for real backend model ID, prompt cache hit rate, tok/s speed, TTFT, and API cost monitoring.",
   "license": "MIT",
   "type": "module",

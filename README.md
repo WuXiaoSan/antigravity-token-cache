@@ -20,7 +20,7 @@
 ## Features
 
 - **Native Antigravity Side Panel (`aux_pane` & `global`)**: Built with `@modelcontextprotocol/ext-apps` to inherit Antigravity's exact dark/light themes, host CSS variables, tabular numerals, and quiet card aesthetic.
-- **Actual Backend Model Identification**: Reads local SQLite conversation telemetry (`gen_metadata` protobuf) in strict read-only mode to surface the **real backend model ID** (e.g., `gemini-4-neon-s` vs `gemini-4-neon` vs `gemini-4-hydrogen`), even when the UI model selector shows a single tier — and flags silent **Route Switches**.
+- **Actual Backend Model & Canary Route Identification**: Reads local SQLite conversation telemetry (`gen_metadata` protobuf) in strict read-only mode to display **UI Tier → Actual Backend ID** side by side (e.g., `Gemini 4 Neon (XHigh) → gemini-4-neon-s` or `gemini-4-neon-xhigh`), reveals internal model enums (`MODEL_PLACEHOLDER_M535`) on hover (with an optional inline display toggle), and flags silent **Route Switches** whenever the backend model ID or internal enum changes (toggleable in Settings, enabled by default).
 - **Prompt Cache Hit & Context Breakdown**:
   - Live context window usage bar split into **Cache Read**, **Uncached Input**, and **Free** with compaction warnings (`≥80%` amber, `≥93%` red).
   - One-click scope switch between **Turn** and **Full Session** with cumulative cache savings in USD.
@@ -143,7 +143,7 @@ All optional UI fonts bundled offline in `dist/app.html` are licensed under the 
 ### 核心功能
 
 - **原生侧边栏融入**：基于官方 `@modelcontextprotocol/ext-apps` 构建，自动同步 Antigravity 暗色/亮色主题、等宽数字排版与卡片风格。
-- **真实后端模型识别**：通过 Node 内置 `node:sqlite` 以严格只读模式解析本地对话数据库 `gen_metadata`，精准展示真实后端模型 ID（如 `gemini-4-neon-s`、`gemini-4-neon`、`gemini-4-hydrogen`），在前端档位不变时也能捕捉静默 **路由切换** 并按后端模型分别统计。
+- **真实后端模型与灰度路由识别**：通过 Node 内置 `node:sqlite` 以严格只读模式解析本地对话数据库 `gen_metadata`，并列直出 **「界面显示档位 → 实际后端代号」**（如 `Gemini 4 Neon (XHigh) → gemini-4-neon-s` / `gemini-4-neon-xhigh`），内部枚举（如 `MODEL_PLACEHOLDER_M535`）默认鼠标悬停查看并支持在设置中开启直出；实际代号或内部枚举任一变化即自动标出 **路由切换** 并分行统计（默认开启，可在设置中开关）。
 - **上下文与缓存命中分析**：
   - 直观展示 `Cache Read`、`Uncached Input` 与 `Free` 占比，接近压缩阈值自动橙/红预警。
   - 一键切换 **「本轮」** 与 **「本对话全程」** 统计口径，自动计算缓存节省的参考美元金额。
