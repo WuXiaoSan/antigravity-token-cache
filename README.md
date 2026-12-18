@@ -69,14 +69,14 @@ This plugin is designed to be **100% read-only and offline**:
 
    **Windows (PowerShell):**
    ```powershell
-   git clone https://github.com/WuXiaoSan/antigravity-token-monitor.git "$env:USERPROFILE\.gemini\config\plugins\token-monitor"
+   git clone https://github.com/WuXiaoSan/antigravity-token-cache.git "$env:USERPROFILE\.gemini\config\plugins\token-monitor"
    cd "$env:USERPROFILE\.gemini\config\plugins\token-monitor"
    npm install --omit=dev
    ```
 
    **macOS / Linux:**
    ```bash
-   git clone https://github.com/WuXiaoSan/antigravity-token-monitor.git "$HOME/.gemini/config/plugins/token-monitor"
+   git clone https://github.com/WuXiaoSan/antigravity-token-cache.git "$HOME/.gemini/config/plugins/token-monitor"
    cd "$HOME/.gemini/config/plugins/token-monitor"
    npm install --omit=dev
    ```
@@ -167,14 +167,14 @@ All optional UI fonts bundled offline in `dist/app.html` are licensed under the 
 
 **Windows (PowerShell)：**
 ```powershell
-git clone https://github.com/WuXiaoSan/antigravity-token-monitor.git "$env:USERPROFILE\.gemini\config\plugins\token-monitor"
+git clone https://github.com/WuXiaoSan/antigravity-token-cache.git "$env:USERPROFILE\.gemini\config\plugins\token-monitor"
 cd "$env:USERPROFILE\.gemini\config\plugins\token-monitor"
 npm install --omit=dev
 ```
 
 **macOS / Linux：**
 ```bash
-git clone https://github.com/WuXiaoSan/antigravity-token-monitor.git "$HOME/.gemini/config/plugins/token-monitor"
+git clone https://github.com/WuXiaoSan/antigravity-token-cache.git "$HOME/.gemini/config/plugins/token-monitor"
 cd "$HOME/.gemini/config/plugins/token-monitor"
 npm install --omit=dev
 ```
