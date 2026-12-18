@@ -35,7 +35,7 @@
   - `🔒 Locked` mode or `/token-monitor` locks the side panel strictly to one conversation.
 - **Hot-Switch EN / 中文 & Built-in Settings**:
   - One-click **`EN / 中`** hot-switch in the toolbar (auto-detects system locale on first launch).
-  - Built-in **Settings** panel (`⚙`) with **4 offline-bundled SIL OFL 1.1 open-source fonts** (*Inter*, *Plus Jakarta Sans*, *IBM Plex Sans*, *JetBrains Mono* + Antigravity Native), **11–16px font scaling**, **Compact / Default / Comfy** density, live refresh interval, default chart view, and editable public API reference rates (`$ Rates`).
+  - Built-in **Settings** panel (`⚙`) with **4 offline-bundled SIL OFL 1.1 open-source fonts** (*Inter*, *Plus Jakarta Sans*, *IBM Plex Sans*, *JetBrains Mono* + Antigravity Native), **11–18px font scaling**, **Compact / Default / Comfy** density, live refresh interval, default chart view, and editable public API reference rates (`$ Rates`).
 
 ---
 
@@ -159,7 +159,7 @@ All optional UI fonts bundled offline in `dist/app.html` are licensed under the 
   - 支持手动下拉锁定某个历史对话，或在任意对话中输入 `/token-monitor` 精确锁定当前会话。
 - **中英文一键热切换 & 外观设置**：
   - 顶部一键 **`EN / 中`** 热切换（首次打开自动跟随系统语言）。
-  - 内置 **`⚙` 设置面板**：支持 **4 款 SIL OFL 1.1 开源无风险离线字体**（*Inter*、*Plus Jakarta Sans*、*IBM Plex Sans*、*JetBrains Mono* + 跟随宿主默认）、**11–16px 字号缩放**、**紧凑/标准/宽松**布局密度、实时刷新频率、默认图表模式与自定义公开 API 参考单价（`$ 单价`），全部设置本地持久化。
+  - 内置 **`⚙` 设置面板**：支持 **4 款 SIL OFL 1.1 开源无风险离线字体**（*Inter*、*Plus Jakarta Sans*、*IBM Plex Sans*、*JetBrains Mono* + 跟随宿主默认）、**11–18px 字号缩放**、**紧凑/标准/宽松**布局密度、实时刷新频率、默认图表模式与自定义公开 API 参考单价（`$ 单价`），全部设置本地持久化。
 
 ### 快速安装
 

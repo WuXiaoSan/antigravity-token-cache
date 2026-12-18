@@ -104,22 +104,22 @@
 }
 
 html {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-canvas);
   font-size: calc(16px * var(--font-scale));
 }
 
-html, body {
+body {
   margin: 0;
   padding: 0;
+  min-height: 100vh;
   background: var(--bg-canvas);
   color: var(--text-1);
   font-family: var(--font);
   font-size: 0.8125rem;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
-}
-
-body {
-  min-height: 100vh;
 }
 
 .num {
@@ -282,7 +282,7 @@ body {
   background: var(--bg-card);
   color: var(--text-1);
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 0.75rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -363,7 +363,7 @@ body {
 }
 
 .convo-option-title {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--text-1);
   overflow: hidden;
@@ -372,7 +372,7 @@ body {
 }
 
 .convo-option-meta {
-  font-size: 10.5px;
+  font-size: 0.65625rem;
   color: var(--text-3);
 }
 
@@ -453,7 +453,7 @@ body {
   background: transparent;
   color: var(--text-2);
   font-family: var(--font);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 500;
   padding: 3px 9px;
   border-radius: 5px;
@@ -587,7 +587,7 @@ body {
   gap: 4px 10px;
   padding-left: 16px;
   margin-top: -3px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--text-2);
 }
 
@@ -618,7 +618,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   color: var(--text-2);
   white-space: nowrap;
 }
@@ -629,7 +629,7 @@ body {
   padding: 2px 8px;
   border-radius: 5px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   background: var(--blue-badge-bg);
@@ -647,7 +647,7 @@ body {
   padding: 1px 6px;
   border-radius: 4px;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 0.65625rem;
   font-weight: 600;
   background: var(--blue-badge-bg);
   border: 1px solid var(--blue-badge-border);
@@ -685,7 +685,7 @@ body {
 }
 
 .perf-sub {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 400;
   color: var(--text-3);
   margin-left: 4px;
@@ -703,7 +703,7 @@ body {
   }
   .kv-cost {
     min-width: 46px;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 }
 
@@ -783,14 +783,14 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--green);
   margin-top: 3px;
 }
 
 .footnote {
   margin-top: 8px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--text-3);
   display: flex;
   flex-wrap: wrap;
@@ -815,7 +815,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--text-2);
 }
 
@@ -846,7 +846,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--text-2);
   padding-top: 2px;
 }
@@ -873,7 +873,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--text-2);
   padding-top: 5px;
   border-top: 1px solid var(--border-1);
@@ -892,7 +892,7 @@ body {
   align-items: center;
   padding: 1px 6px;
   border-radius: 4px;
-  font-size: 10.5px;
+  font-size: 0.65625rem;
   font-weight: 500;
   background: var(--bg-subtle);
   border: 1px solid var(--border-1);
@@ -965,7 +965,7 @@ body {
   border: 1px solid var(--border-1);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -1008,7 +1008,7 @@ body {
   background: var(--bg-card);
   color: var(--text-2);
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1;
   cursor: pointer;
 }
@@ -1062,13 +1062,13 @@ body {
 }
 
 .model-name {
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   font-weight: 600;
   color: var(--text-1);
 }
 
 .model-tier-sub {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--text-3);
   white-space: nowrap;
 }
@@ -1077,7 +1077,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 10px;
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   color: var(--text-2);
 }
 
@@ -1122,7 +1122,7 @@ body {
   align-items: center;
   gap: 6px;
   min-width: 0;
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   font-weight: 500;
   color: var(--text-1);
 }
@@ -1150,7 +1150,7 @@ body {
   justify-content: space-between;
   gap: 6px;
   padding-left: 18px;
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   color: var(--text-2);
 }
 
@@ -1175,7 +1175,7 @@ body {
   border-radius: 7px;
   background: var(--bg-card);
   border: 1px solid var(--border-1);
-  font-size: 11.5px;
+  font-size: 0.71875rem;
 }
 
 .step-top {
@@ -1191,7 +1191,7 @@ body {
   flex-wrap: wrap;
   gap: 4px 10px;
   color: var(--text-2);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .pill {
@@ -1199,7 +1199,7 @@ body {
   align-items: center;
   padding: 1px 7px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 0.65625rem;
   font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1243,14 +1243,14 @@ body {
 .pricing-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .pricing-table th {
   text-align: left;
   color: var(--text-3);
   font-weight: 500;
-  font-size: 11px;
+  font-size: 0.6875rem;
   padding: 4px 4px 8px;
   border-bottom: 1px solid var(--border-1);
   white-space: nowrap;
@@ -1275,7 +1275,7 @@ body {
   background: var(--bg-subtle);
   color: var(--text-1);
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   text-align: right;
   outline: none;
 }
@@ -1284,7 +1284,7 @@ body {
   .rate-input {
     width: 50px;
     padding: 0 4px;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 }
 
@@ -1307,7 +1307,7 @@ body {
   background: var(--text-1);
   color: var(--bg-canvas);
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1326,7 +1326,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--text-2);
   cursor: pointer;
   user-select: none;

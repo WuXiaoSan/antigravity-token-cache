@@ -184,7 +184,7 @@ const I18N = {
     settingFont: '界面字体',
     settingFontDesc: '以下开源字体均采用 SIL OFL 1.1 协议，已离线打包内置',
     settingFontSize: '字体大小',
-    settingFontSizeDesc: '等比例缩放所有文字与数字（11px – 16px）',
+    settingFontSizeDesc: '等比例缩放所有文字与数字（11px – 18px）',
     settingDensity: '布局密度',
     densityCompact: '紧凑',
     densityDefault: '标准',
@@ -320,7 +320,7 @@ const I18N = {
     settingFont: 'Interface Font',
     settingFontDesc: 'All bundled fonts are SIL OFL 1.1 open-source & 100% offline',
     settingFontSize: 'Font Size',
-    settingFontSizeDesc: 'Scales all UI text & tabular numbers (11px – 16px)',
+    settingFontSizeDesc: 'Scales all UI text & tabular numbers (11px – 18px)',
     settingDensity: 'Layout Density',
     densityCompact: 'Compact',
     densityDefault: 'Default',
@@ -404,7 +404,7 @@ function applyAppearanceSettings() {
   } else {
     root.removeAttribute('data-density');
   }
-  const px = Math.max(11, Math.min(16, Number(state.settings.fontSize) || 13));
+  const px = Math.max(11, Math.min(18, Number(state.settings.fontSize) || 13));
   root.style.setProperty('--font-scale', (px / 13).toFixed(4));
 }
 
@@ -853,8 +853,8 @@ function renderSettingsPanel() {
             </div>
             <div class="size-stepper">
               <button type="button" class="step-nav-btn" id="btn-font-dec" ${s.fontSize <= 11 ? 'disabled' : ''}>−</button>
-              <input class="size-slider" id="rng-font-size" type="range" min="11" max="16" step="1" value="${s.fontSize}" />
-              <button type="button" class="step-nav-btn" id="btn-font-inc" ${s.fontSize >= 16 ? 'disabled' : ''}>+</button>
+              <input class="size-slider" id="rng-font-size" type="range" min="11" max="18" step="1" value="${s.fontSize}" />
+              <button type="button" class="step-nav-btn" id="btn-font-inc" ${s.fontSize >= 18 ? 'disabled' : ''}>+</button>
               <span class="size-val num" id="lbl-font-size">${s.fontSize}px</span>
             </div>
           </div>
@@ -1803,7 +1803,7 @@ function bindEvents() {
   });
 
   const applyFontSize = (nextSize, rerender = true) => {
-    const clamped = Math.max(11, Math.min(16, Math.round(Number(nextSize) || 13)));
+    const clamped = Math.max(11, Math.min(18, Math.round(Number(nextSize) || 13)));
     if (clamped === state.settings.fontSize) return;
     persistSettingsDebounced({ fontSize: clamped });
     if (rerender) {
@@ -1811,6 +1811,10 @@ function bindEvents() {
     } else {
       const lbl = document.getElementById('lbl-font-size');
       if (lbl) lbl.textContent = `${clamped}px`;
+      const dec = document.getElementById('btn-font-dec');
+      const inc = document.getElementById('btn-font-inc');
+      if (dec) dec.disabled = clamped <= 11;
+      if (inc) inc.disabled = clamped >= 18;
     }
   };
 

@@ -55,7 +55,7 @@ function sanitizeSettings(raw) {
     lang: VALID_LANGS.has(src.lang) ? src.lang : DEFAULT_SETTINGS.lang,
     fontFamily: VALID_FONTS.has(src.fontFamily) ? src.fontFamily : DEFAULT_SETTINGS.fontFamily,
     fontSize:
-      Number.isFinite(fontSizeNum) && fontSizeNum >= 11 && fontSizeNum <= 16
+      Number.isFinite(fontSizeNum) && fontSizeNum >= 11 && fontSizeNum <= 18
         ? fontSizeNum
         : DEFAULT_SETTINGS.fontSize,
     density: VALID_DENSITIES.has(src.density) ? src.density : DEFAULT_SETTINGS.density,
@@ -1930,7 +1930,7 @@ server.registerTool(
       settings: z.object({
         lang: z.enum(['auto', 'zh', 'en']).optional(),
         fontFamily: z.enum(['system', 'inter', 'jakarta', 'ibm-plex', 'jetbrains-mono']).optional(),
-        fontSize: z.number().min(11).max(16).optional(),
+        fontSize: z.number().min(11).max(18).optional(),
         density: z.enum(['compact', 'default', 'comfortable']).optional(),
         refreshIntervalMs: z.number().optional(),
         defaultChartMode: z.enum(['auto', 'curve', 'bars']).optional(),
