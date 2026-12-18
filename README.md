@@ -4,12 +4,12 @@
 
 # Antigravity Token & Cache
 
-**A 100% local, read-only MCP App plugin for Google Antigravity — monitor real backend model IDs, prompt cache hit rates, generation speed (`tok/s`), TTFT, thinking/response splits, and estimated public API costs natively inside the side panel.**
+**An unofficial, local read-only MCP App plugin for Google Antigravity — monitor real backend model IDs, prompt cache hit rates, generation speed (`tok/s`), TTFT, thinking/response splits, and estimated public API costs natively inside the side panel.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.5%20(24%2B%20recommended)-339933.svg)](https://nodejs.org/)
 [![MCP App](https://img.shields.io/badge/Protocol-MCP%20App-60a5fa.svg)](https://modelcontextprotocol.io/)
-[![Offline & Read-Only](https://img.shields.io/badge/Network-Zero%20Requests-4ade80.svg)](#privacy--terms-compliance)
+[![Offline & Read-Only](https://img.shields.io/badge/Network-Zero%20Requests-4ade80.svg)](#privacy--read-only-design)
 
 [English](#features) · [简体中文说明](#简体中文说明)
 
@@ -39,9 +39,9 @@
 
 ---
 
-## Privacy & Terms Compliance
+## Privacy & Read-Only Design
 
-This plugin is designed to be **100% read-only and offline**:
+This plugin is engineered to stay **strictly local, read-only, and offline**:
 
 - **Zero external network requests**: Runs inside Antigravity's strict default MCP App sandbox (`default-src 'none'`); all UI assets and open-source fonts are bundled inline inside `dist/app.html`.
 - **Zero client modification**: Does not patch, hook, proxy, or alter Antigravity binaries, configuration, or runtime behavior.
@@ -138,7 +138,7 @@ All optional UI fonts bundled offline in `dist/app.html` are licensed under the 
 
 ### 项目简介
 
-**Antigravity Token & Cache** 是一款 **100% 本地只读、零网络请求、完全遵循 Google Antigravity 服务条款** 的原生 MCP App 插件。它直接融入 Antigravity 右侧边栏，用于实时查看当前对话的**真实后端模型编号、Prompt Cache 缓存命中率、生成速度（`tok/s`）、首 Token 延迟（TTFT）、思考/回复 Token 拆分以及公开 API 参考费用估算**。
+**Antigravity Token & Cache** 是一款**非官方社区开源、严格本地只读、零外部网络请求**的 Antigravity 原生 MCP App 插件。它直接融入 Antigravity 右侧边栏，用于实时查看当前对话的**真实后端模型编号、Prompt Cache 缓存命中率、生成速度（`tok/s`）、首 Token 延迟（TTFT）、思考/回复 Token 拆分以及公开 API 参考费用估算**。
 
 ### 核心功能
 
@@ -183,11 +183,11 @@ npm install --omit=dev
 
 > 仓库已附带编译好的 `dist/app.html`，直接运行 `npm install --omit=dev` 即可使用。如果修改了 `src/` 源码，运行 `npm install && npm run build` 重新打包即可。
 
-### 隐私与合规声明
+### 隐私与只读设计说明
 
 - **纯本地只读**：仅以只读方式读取 Antigravity 本机已生成的日志与 SQLite 文件，不修改客户端任何程序或运行时。
 - **零网络外传**：默认运行在 `default-src 'none'` 严格沙箱中，所有前端代码与开源字体均已离线内联打包，不产生任何外部请求，不触碰任何账号或凭据。
-- **免责说明**：本项目为社区独立开源工具，与 Google 官方无隶属关系；美元费用仅按可自定义的公开 API 参考单价在本地估算。
+- **免责说明**：本项目为社区独立开源工具，与 Google 官方无隶属或背书关系；美元费用仅按可自定义的公开 API 参考单价在本地估算；本地 SQLite/Protobuf 字段可能随客户端版本变化，不可用时将自动回退至 `transcript.jsonl`。
 
 </details>
 
